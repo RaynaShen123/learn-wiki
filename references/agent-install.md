@@ -43,10 +43,10 @@ ln -sfn ~/.cursor/skills/learn-wiki ~/.agents/skills/learn-wiki
 python3 "$SKILL_ROOT/scripts/open_study.py" --root "/path/to/topic-kb"
 ```
 
-没有库时加上 `--title "光合作用"`。其他脚本示例：
+没有库时加上 `--title "某某"`，把「某某」换成用户要学的名字。其他脚本示例：
 
 ```bash
-python3 "$SKILL_ROOT/scripts/init_topic.py" --root "/path/to/topic-kb" --title "光合作用"
+python3 "$SKILL_ROOT/scripts/init_topic.py" --root "/path/to/topic-kb" --title "某某"
 python3 "$SKILL_ROOT/scripts/update_graph.py" --root "/path/to/topic-kb"
 python3 "$SKILL_ROOT/scripts/build_qa_index.py" --root "/path/to/topic-kb"
 ```
