@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root {
+__CSS_VARS__
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); }
+body {
+  font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button, input { font: inherit; }
+a { color: var(--accent); }
+.app { display: grid; grid-template-rows: 56px 1fr; height: 100%; }
+.top {
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.brand { font-size: 18px; font-weight: 700; margin: 0; color: var(--accent); }
+.kpis { display: flex; gap: 8px; flex-wrap: wrap; }
+.kpi { background: var(--chip); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.search { margin-left: auto; width: 240px; border: 1px solid var(--node-line); background: var(--white); padding: 7px 10px; border-radius: 6px; }
+.shell {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-rows: minmax(320px, 1fr) minmax(380px, 1.12fr);
+  min-height: 0;
+}
+.side { grid-row: 1 / 3; background: var(--panel); overflow: auto; border-right: 1px solid var(--line); padding: 14px 10px 28px; }
+.main { grid-column: 2; grid-row: 1; overflow: auto; padding: 8px 12px 8px; background: var(--paper); }
+.detail { grid-column: 2; grid-row: 2; overflow: auto; background: var(--white); border-top: 1px solid var(--line); padding: 16px 20px 32px; font-size: 16px; }
+.side h2, .block h2 { margin: 14px 0 6px; font-size: 12px; color: var(--muted); font-weight: 650; white-space: nowrap; }
+.nav-btn, .cluster-btn {
+  display: block; width: 100%; text-align: left; border: 0; background: transparent;
+  padding: 7px 8px; margin: 0 0 2px; cursor: pointer; color: var(--ink);
+}
+.nav-btn, .cluster-btn { border-radius: 6px; }
+.nav-btn.active, .cluster-btn.active, .nav-btn:hover, .cluster-btn:hover { background: var(--white); }
+.cluster-btn small { display: block; color: var(--muted); font-size: 12px; }
+.block { background: var(--white); border: 1px solid var(--line); padding: 10px 12px 12px; margin: 0 0 10px; border-radius: 6px; }
+.block h3 { margin: 0 0 6px; font-size: 16px; }
+.muted { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 8px; height: 8px; margin-right: 4px; }
+.layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.layer { border: 1px solid var(--line); padding: 10px; background: var(--paper); border-radius: 6px; }
+.layer strong { display: block; margin-bottom: 6px; }
+.leaf {
+  display: flex; justify-content: space-between; gap: 8px; width: 100%;
+  border: 0; border-bottom: 1px solid var(--line); background: transparent;
+  padding: 7px 0; text-align: left; cursor: pointer; color: var(--ink);
+}
+.leaf:hover, .leaf.active { background: var(--accent-soft); }
+.leaf.static { cursor: default; }
+.leaf.static:hover { background: transparent; }
+.tree { margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); }
+.tree .tree { margin-top: 4px; }
+.tree-item { margin: 0 0 4px; }
+.hub-wrap { overflow: auto; }
+.hub-wrap svg { display: block; width: min(100%, 720px); min-width: 0; height: auto; margin: 0 auto; }
+.hub-line { stroke: var(--pink); stroke-width: 1; fill: none; }
+.hub-box { fill: var(--white); stroke: var(--node-line); }
+.hub-box-title { fill: var(--ink); font-size: 14px; }
+.hub-box-sub { fill: var(--muted); font-size: 12px; }
+.hub-root { fill: var(--accent); }
+.hub-root-title { fill: #fff; font-size: 16px; }
+.hub-root-sub { fill: var(--accent-soft); font-size: 12px; }
+.roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 6px; position: relative; }
+.roadmap::before {
+  content: ""; position: absolute; left: 4%; right: 4%; top: 16px; height: 2px; background: var(--pink);
+}
+.rm { position: relative; text-align: center; }
+.rm button {
+  position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid var(--accent); background: var(--white); color: var(--accent); cursor: pointer;
+}
+.rm span { display: block; margin-top: 6px; font-size: 12px; }
+.toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+.toolbar button { border: 1px solid var(--node-line); background: var(--white); padding: 5px 8px; cursor: pointer; border-radius: 6px; }
+.toolbar button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.rows { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.row {
+  display: grid; grid-template-columns: 56px 1fr; gap: 8px; width: 100%;
+  border: 0; border-bottom: 1px solid var(--line); background: transparent;
+  padding: 8px 2px; text-align: left; cursor: pointer; color: var(--ink);
+}
+.row:hover, .row.active { background: var(--accent-soft); }
+.row .k { font-size: 12px; padding-top: 2px; }
+.row strong { display: block; font-size: 14px; }
+.row span { color: var(--muted); font-size: 12px; }
+.k.concept { color: var(--concept); }
+.k.source { color: var(--source); }
+.k.entity { color: var(--entity); }
+.k.method { color: var(--method); }
+.k.analysis, .k.overview { color: var(--analysis); }
+.graph-block { padding: 8px; margin: 0; }
+.mind-wrap { overflow: auto; padding: 4px; }
+.crab {
+  display: flex; align-items: center; justify-content: center;
+  min-width: max-content; padding: 4px 12px 8px;
+}
+.crab-root { position: relative; z-index: 1; padding: 0 22px; }
+.crab-root::before, .crab-root::after {
+  content: ""; position: absolute; top: 50%; width: 22px; height: 1px; background: var(--pink);
+}
+.crab-root::before { right: 100%; }
+.crab-root::after { left: 100%; }
+.crab-side {
+  display: flex; flex-direction: column; justify-content: center;
+  position: relative; gap: 4px;
+}
+.crab-side.left { align-items: flex-end; padding-right: 18px; }
+.crab-side.right { align-items: flex-start; padding-left: 18px; }
+.crab-side::before {
+  content: ""; position: absolute; top: 16px; bottom: 16px; width: 1px; background: var(--pink);
+}
+.crab-side.left::before { right: 0; }
+.crab-side.right::before { left: 0; }
+.crab-branch { position: relative; }
+.crab-side.left .crab-branch::after,
+.crab-side.right .crab-branch::before {
+  content: ""; position: absolute; top: 50%; width: 18px; height: 1px; background: var(--pink);
+}
+.crab-side.left .crab-branch::after { right: -18px; }
+.crab-side.right .crab-branch::before { left: -18px; }
+.mm { display: flex; align-items: center; min-width: max-content; }
+.mm.dir-left { flex-direction: row-reverse; }
+.mm-kids {
+  display: flex; flex-direction: column; justify-content: center;
+  margin-left: 22px; padding-left: 18px; position: relative;
+}
+.mm.dir-left .mm-kids {
+  margin-left: 0; margin-right: 22px; padding-left: 0; padding-right: 18px;
+}
+.mm-kids::before {
+  content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 1px; background: var(--pink);
+}
+.mm.dir-left .mm-kids::before { left: auto; right: 0; }
+.mm-kid { display: flex; align-items: center; position: relative; padding: 1px 0; }
+.mm-kid::before {
+  content: ""; position: absolute; left: -18px; top: 50%; width: 18px; height: 1px; background: var(--pink);
+}
+.mm.dir-left .mm-kid::before { left: auto; right: -18px; }
+.mm-self { display: flex; align-items: center; gap: 4px; }
+.mm-twist {
+  width: 18px; height: 18px; border: 1px solid var(--node-line); background: var(--white);
+  color: var(--accent); cursor: pointer; line-height: 16px; padding: 0; flex: 0 0 18px; border-radius: 4px;
+}
+.mm-twist.ghost { visibility: hidden; }
+.mm-node {
+  border: 1px solid var(--node-line); background: var(--white); color: var(--ink);
+  padding: 1px 6px; cursor: pointer; text-align: left; max-width: 210px; font-size: 12px; line-height: 1.25; border-radius: 6px;
+}
+.mm-node small { display: block; color: var(--muted); font-size: 12px; }
+.mm-node.kind-root { background: var(--accent); color: #fff; border-color: var(--accent); max-width: 180px; }
+.mm-node.kind-root small { color: #F4E4E7; }
+.mm-node.kind-cluster { background: var(--panel); border-color: var(--node-line); font-weight: 650; }
+.mm-node.kind-group { background: var(--paper); color: var(--muted); font-size: 12px; }
+.mm-node.kind-concept { border-left: 3px solid var(--concept); }
+.mm-node.kind-source { border-left: 3px solid var(--source); }
+.mm-node.kind-entity { border-left: 3px solid var(--entity); }
+.mm-node.kind-method { border-left: 3px solid var(--method); }
+.mm-node.kind-analysis, .mm-node.kind-overview { border-left: 3px solid var(--analysis); }
+.mm-node.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.mm-node.active small { color: #F4E4E7; }
+.mm-node.related { background: var(--accent-soft); }
+.detail-grid { display: grid; grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.4fr); gap: 22px; }
+.detail h1 { font-size: 26px; margin: 6px 0 8px; }
+.detail h2 { font-size: 16px; }
+.meta { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+.rel-group { margin: 0 0 10px; }
+.rel-group h3 { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+.rel { display: flex; flex-wrap: wrap; gap: 6px; }
+.rel button { border: 1px solid var(--node-line); background: var(--white); padding: 5px 9px; cursor: pointer; font-size: 13px; border-radius: 6px; }
+.wiki { font-size: 16px; line-height: 1.65; }
+.wiki h1 { font-size: 20px; }
+.wiki h2 { font-size: 17px; margin-top: 16px; }
+.wiki table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.wiki th, .wiki td { border: 1px solid var(--line); padding: 4px 6px; vertical-align: top; }
+.raw-list { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 0; }
+.raw-list code { overflow-wrap: anywhere; font-size: 12px; }
+.note { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; color: var(--muted); font-size: 12px; }
+.crumb { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.empty { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+@media (max-width: 1100px) {
+  .shell { grid-template-columns: 1fr; grid-template-rows: auto minmax(220px, 0.8fr) minmax(320px, 1.2fr); }
+  .side { grid-row: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .main, .detail { grid-column: 1; }
+  .layers, .roadmap, .detail-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1 class="brand">__TITLE__</h1>
+    <div class="kpis" id="kpis"></div>
+    <input class="search" id="q" type="search" placeholder="搜概念、资料、机构">
+  </header>
+  <div class="shell">
+    <aside class="side">
+      <h2>工作台</h2>
+      <div id="views"></div>
+      <h2>知识分支</h2>
+      <div id="clusters"></div>
+    </aside>
+    <main class="main" id="main"></main>
+    <section class="detail" id="detail"></section>
+  </div>
+</div>
+<script>
+const DATA = __DATA__;
+const byId = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
+const typeName = {concept:"概念", entity:"实体", source:"资料", method:"精读", analysis:"综合", overview:"总览"};
+const typeOrder = ["concept","analysis","method","entity","source","overview"];
+const viewName = {framework:"结构框架", logic:"逻辑图", graph:"知识图谱", branch:"分支布局"};
+let view = "graph";
+let cluster = (DATA.clusters.find(c => c.id !== "hub") || DATA.clusters[0] || {}).id || "";
+let current = "wiki--overview";
+let folder = "";
+let openIds = new Set();
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function clusterTitle(id) { return (DATA.clusters.find(c => c.id === id) || {}).title || id; }
+
+function walkMind(node, fn) {
+  fn(node);
+  (node.children || []).forEach(child => walkMind(child, fn));
+}
+
+function resetOpenToConcepts() {
+  openIds = new Set();
+  walkMind(DATA.mind, node => { if (node.defaultOpen) openIds.add(node.id); });
+}
+
+function findCanonicalPath(node, target, path) {
+  const next = path.concat(node.id);
+  if (node.id === target) return next;
+  for (const child of node.children || []) {
+    const hit = findCanonicalPath(child, target, next);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function expandTo(id) {
+  const path = findCanonicalPath(DATA.mind, id, []);
+  if (!path) return;
+  path.forEach(step => openIds.add(step));
+}
+
+function relatedConceptIds(id) {
+  const ids = new Set();
+  DATA.concept_links.forEach(link => {
+    if (link.from === id) ids.add(link.to);
+    if (link.to === id) ids.add(link.from);
+  });
+  return ids;
+}
+
+function renderChrome() {
+  $("kpis").innerHTML = [
+    DATA.counts.pages + " 页",
+    DATA.counts.edges + " 条关联",
+    DATA.counts.concept + " 个概念",
+    DATA.counts.concept_links + " 条概念关联",
+    DATA.counts.source + " 份资料摘要"
+  ].map(x => `<span class="kpi">${x}</span>`).join("");
+  $("views").innerHTML = Object.keys(viewName).map(id =>
+    `<button class="nav-btn${view===id?" active":""}" data-view="${id}">${viewName[id]}</button>`
+  ).join("");
+  $("clusters").innerHTML = DATA.clusters.map(c =>
+    `<button class="cluster-btn${cluster===c.id && (view==="branch" || view==="graph")?" active":""}" data-cluster="${c.id}"><strong>${esc(c.title)}</strong><small>${c.count} 页 · ${esc(c.blurb)}</small></button>`
+  ).join("");
+}
+
+function legend() {
+  return `<div class="legend">
+    <span><i style="background:var(--concept)"></i>概念</span>
+    <span><i style="background:var(--source)"></i>资料</span>
+    <span><i style="background:var(--entity)"></i>实体</span>
+    <span><i style="background:var(--method)"></i>精读</span>
+    <span><i style="background:var(--analysis)"></i>综合</span>
+  </div>`;
+}
+
+function row(n) {
+  return `<button class="row${n.id===current?" active":""}" data-node="${n.id}">
+    <div class="k ${n.type}">${typeName[n.type] || n.type}</div>
+    <div><strong>${esc(n.title)}</strong><span>${esc(n.summary)}</span></div>
+  </button>`;
+}
+
+function matches(n, q) {
+  if (!q) return true;
+  return (n.title + n.summary + n.path + n.source).toLowerCase().includes(q);
+}
+
+function layerBlock(title, items, clickableFolder) {
+  return `<div class="layer"><strong>${esc(title)}</strong>${items.map(item => {
+    const count = item.count == null ? "" : `<span class="muted">${item.count}</span>`;
+    const attrs = clickableFolder && item.id ? ` data-folder="${item.id}"` : "";
+    const tag = clickableFolder ? "button" : "div";
+    const cls = clickableFolder ? `leaf${folder===item.id?" active":""}` : "leaf static";
+    return `<${tag} class="${cls}"${attrs}><span>${esc(item.title)}<br><small class="muted">${esc(item.note || item.path)}</small></span>${count}</${tag}>`;
+  }).join("")}</div>`;
+}
+
+function structureTree() {
+  const f = DATA.framework;
+  return `<div class="block"><h3>知识库三层</h3>
+    <p class="muted">原文只读，wiki 由模型维护，schema 规定写法。点 wiki 目录可列出该层页面。</p>
+    <div class="layers">
+      ${layerBlock("Raw 原始资料", f.raw, false)}
+      ${layerBlock("Wiki 知识页", f.wiki, true)}
+      ${layerBlock("Schema 约定", f.schema, false)}
+    </div></div>`;
+}
+
+function folderList() {
+  if (!folder) return "";
+  const nodes = DATA.nodes.filter(n => n.folder === folder);
+  const title = (DATA.framework.wiki.find(x => x.id === folder) || {}).title || folder;
+  return `<div class="block"><h3>${esc(title)}</h3><div class="rows">${nodes.map(row).join("")}</div></div>`;
+}
+
+function hubMap() {
+  const branches = DATA.clusters.filter(c => c.id !== "hub");
+  const top = branches.filter((_, i) => i % 2 === 0).slice(0, 3);
+  const bottom = branches.filter((_, i) => i % 2 === 1).slice(0, 3);
+  while (top.length < 3) top.push(null);
+  while (bottom.length < 3) bottom.push(null);
+  const xs = [120, 360, 600];
+  const box = (c, x, y) => {
+    if (!c) return "";
+    return `<g data-cluster="${esc(c.id)}" style="cursor:pointer">
+      <rect class="hub-box" x="${x-92}" y="${y-26}" width="184" height="52" rx="6"/>
+      <text class="hub-box-title" x="${x}" y="${y-2}" text-anchor="middle">${esc(c.title)}</text>
+      <text class="hub-box-sub" x="${x}" y="${y+16}" text-anchor="middle">${c.count} 页</text>
+    </g>`;
+  };
+  const drops = (row, yBus, yBox) => row.map((c, i) => c ? `<line class="hub-line" x1="${xs[i]}" y1="${yBus}" x2="${xs[i]}" y2="${yBox}"/>` : "").join("");
+  const rootId = DATA.topic.root_node || "wiki--overview";
+  const rootTitle = DATA.topic.root_concept || DATA.topic.title;
+  return `<div class="hub-wrap"><svg viewBox="0 0 720 320" role="img" aria-labelledby="hub-title hub-desc">
+    <title id="hub-title">${esc(DATA.topic.title)}分支</title>
+    <desc id="hub-desc">中心是${esc(rootTitle)}，四周接到各知识分支。</desc>
+    <line class="hub-line" x1="360" y1="134" x2="360" y2="96"/>
+    <line class="hub-line" x1="120" y1="96" x2="600" y2="96"/>
+    ${drops(top, 96, 80)}
+    <line class="hub-line" x1="360" y1="186" x2="360" y2="224"/>
+    <line class="hub-line" x1="120" y1="224" x2="600" y2="224"/>
+    ${drops(bottom, 224, 240)}
+    ${top.map((c, i) => box(c, xs[i], 54)).join("")}
+    ${bottom.map((c, i) => box(c, xs[i], 266)).join("")}
+    <g data-node="${esc(rootId)}" style="cursor:pointer">
+      <rect class="hub-root" x="260" y="134" width="200" height="52" rx="6"/>
+      <text class="hub-root-title" x="360" y="156" text-anchor="middle">${esc(rootTitle)}</text>
+      <text class="hub-root-sub" x="360" y="174" text-anchor="middle">点开读根概念</text>
+    </g>
+  </svg></div>`;
+}
+
+function roadmap() {
+  const steps = DATA.framework.chain.steps || [];
+  const node = DATA.framework.chain.node || DATA.topic.root_node || "wiki--overview";
+  if (!steps.length) return `<p class="muted">本库还没有主链。可在 TOPIC.md 的「主链」里补步骤。</p>`;
+  return `<div class="roadmap">${steps.map((step, i) =>
+    `<div class="rm"><button data-node="${esc(node)}">${i+1}</button><span>${esc(step)}</span></div>`
+  ).join("")}</div>`;
+}
+
+function branchTree(cid) {
+  const nodes = DATA.nodes.filter(n => n.cluster === cid);
+  const groups = {};
+  nodes.forEach(n => { (groups[n.type] ||= []).push(n); });
+  const body = typeOrder.filter(t => groups[t]).map(t =>
+    `<div class="tree-item"><strong>${typeName[t]} · ${groups[t].length}</strong>
+      <div class="tree">${groups[t].map(n =>
+        `<div class="tree-item"><button class="leaf${n.id===current?" active":""}" data-node="${n.id}"><span>${esc(n.title)}</span></button></div>`
+      ).join("")}</div></div>`
+  ).join("");
+  const c = DATA.clusters.find(x => x.id === cid) || {title: cid, blurb: ""};
+  return `<div class="block"><h3>${esc(c.title)}</h3><p class="muted">${esc(c.blurb)}</p><div class="tree">${body}</div></div>`;
+}
+
+function mindSelf(item, related) {
+  const kids = item.children || [];
+  const open = openIds.has(item.id);
+  const hasKids = kids.length > 0;
+  const nodeId = item.node || "";
+  const active = nodeId && nodeId === current;
+  const isRelated = nodeId && related.has(nodeId) && nodeId !== current;
+  const count = item.count != null ? `<small>${item.count} 页</small>` : "";
+  const twist = hasKids
+    ? `<button class="mm-twist" data-twist="${esc(item.id)}" aria-label="${open ? "收起" : "展开"}">${open ? "−" : "+"}</button>`
+    : `<span class="mm-twist ghost"></span>`;
+  const clickAttr = nodeId ? ` data-node="${esc(nodeId)}"` : ` data-twist="${esc(item.id)}"`;
+  return `<div class="mm-self">${twist}<button class="mm-node kind-${esc(item.kind)}${active?" active":""}${isRelated?" related":""}"${clickAttr}>${esc(item.title)}${count}</button></div>`;
+}
+
+function mindNode(item, related, dir="right") {
+  const kids = item.children || [];
+  const open = openIds.has(item.id);
+  const hasKids = kids.length > 0;
+  const childHtml = hasKids && open
+    ? `<div class="mm-kids">${kids.map(child => `<div class="mm-kid">${mindNode(child, related, dir)}</div>`).join("")}</div>`
+    : "";
+  return `<div class="mm dir-${dir}">${mindSelf(item, related)}${childHtml}</div>`;
+}
+
+function mindMap() {
+  const related = relatedConceptIds(current);
+  const root = DATA.mind;
+  const kids = root.children || [];
+  const leftIds = DATA.topic.left || [];
+  const rightIds = DATA.topic.right || [];
+  const left = leftIds.map(id => kids.find(item => item.cluster === id)).filter(Boolean);
+  const right = rightIds.map(id => kids.find(item => item.cluster === id)).filter(Boolean);
+  const placed = new Set(leftIds.concat(rightIds));
+  kids.forEach(item => {
+    if (!placed.has(item.cluster)) (left.length <= right.length ? left : right).push(item);
+  });
+  const open = openIds.has(root.id);
+  const body = open
+    ? `<div class="crab">
+        <div class="crab-side left">${left.map(item => `<div class="crab-branch">${mindNode(item, related, "left")}</div>`).join("")}</div>
+        <div class="crab-root">${mindSelf(root, related)}</div>
+        <div class="crab-side right">${right.map(item => `<div class="crab-branch">${mindNode(item, related, "right")}</div>`).join("")}</div>
+      </div>`
+    : `<div class="crab"><div class="crab-root">${mindSelf(root, related)}</div></div>`;
+  return `<div class="toolbar">
+      <button data-mind="concepts">展开到全部概念</button>
+      <button data-mind="branches">只看分支</button>
+      <button data-mind="current">展开当前下一层</button>
+    </div>
+    <div class="block graph-block">
+      <div class="mind-wrap">${body}</div>
+    </div>`;
+}
+
+function renderMain() {
+  const q = $("q").value.trim().toLowerCase();
+  let html = view === "graph"
+    ? ""
+    : `<p class="crumb">${viewName[view]}${view==="branch" ? " · " + clusterTitle(cluster) : ""} · 数字以 raw 为准</p>` + legend();
+  if (q) {
+    const nodes = DATA.nodes.filter(n => matches(n, q));
+    html += `<div class="block"><h3>检索结果</h3><div class="rows">${nodes.map(row).join("") || "<p class='empty'>没有匹配的页。</p>"}</div></div>`;
+    $("main").innerHTML = html;
+    return;
+  }
+  if (view === "framework") html += structureTree() + folderList();
+  if (view === "logic") {
+    html += `<div class="block"><h3>知识分支汇聚</h3><p class="muted">分支围着根概念。点分支进入该支，点中心打开根概念。</p>${hubMap()}</div>`;
+    html += `<div class="block"><h3>主链</h3>${roadmap()}</div>`;
+  }
+  if (view === "graph") html += mindMap();
+  if (view === "branch") html += branchTree(cluster);
+  $("main").innerHTML = html;
+  if (view === "graph") centerCrab();
+  else $("main").scrollTop = 0;
+}
+
+function centerCrab() {
+  const wrap = document.querySelector(".mind-wrap");
+  const root = document.querySelector(".crab-root");
+  const main = $("main");
+  if (!wrap || !root || !main) return;
+  const wr = wrap.getBoundingClientRect();
+  const rr = root.getBoundingClientRect();
+  wrap.scrollLeft += (rr.left + rr.width / 2) - (wr.left + wr.width / 2);
+  const mr = main.getBoundingClientRect();
+  if (wrap.getBoundingClientRect().height <= mr.height) main.scrollTop = 0;
+  else main.scrollTop += (rr.top + rr.height / 2) - (mr.top + mr.height / 2);
+}
+
+function grouped(ids) {
+  const groups = {};
+  ids.forEach(id => {
+    const n = byId[id];
+    if (!n) return;
+    (groups[n.type] ||= []).push(n);
+  });
+  const html = typeOrder.filter(t => groups[t]).map(t =>
+    `<div class="rel-group"><h3>${typeName[t]}</h3><div class="rel">${groups[t].map(n => `<button data-node="${n.id}">${esc(n.title)}</button>`).join("")}</div></div>`
+  ).join("");
+  return html || `<p class="empty">没有直接链接。</p>`;
+}
+
+function openNode(id, push=true) {
+  const n = byId[id];
+  if (!n) return;
+  current = id;
+  cluster = n.cluster;
+  folder = n.folder;
+  expandTo(id);
+  if (n.type === "concept") openIds.add(id);
+  if (push) history.replaceState(null, "", "#" + id);
+  renderChrome();
+  renderMain();
+  const raw = n.raw.length ? `<div class="raw-list"><div class="meta">原文</div>${n.raw.map(x => `<code>${esc(x)}</code>`).join("")}</div>` : "";
+  const boundary = DATA.topic.boundary ? `<p class="note">${esc(DATA.topic.boundary)}</p>` : `<p class="note">精确数字和原句回到 raw 核对。</p>`;
+  $("detail").innerHTML = `
+    <div class="k ${n.type}">${typeName[n.type] || n.type} · ${esc(n.path)}</div>
+    <h1>${esc(n.title)}</h1>
+    <div class="meta">${n.updated ? "更新 " + esc(n.updated) : ""} · ${esc(clusterTitle(n.cluster))}</div>
+    <div class="detail-grid">
+      <div>
+        <h2>它指向</h2>
+        ${grouped(n.related)}
+        <h2>谁指向它</h2>
+        ${grouped(n.inbound)}
+        ${raw}
+        ${boundary}
+      </div>
+      <div class="wiki">${n.html}</div>
+    </div>
+  `;
+  $("detail").scrollTop = 0;
+}
+
+document.addEventListener("click", (e) => {
+  const twistBtn = e.target.closest("[data-twist]");
+  if (twistBtn && !e.target.closest("[data-node]")) {
+    const id = twistBtn.dataset.twist;
+    if (openIds.has(id)) openIds.delete(id); else openIds.add(id);
+    renderMain();
+    return;
+  }
+  const mindBtn = e.target.closest("[data-mind]");
+  if (mindBtn) {
+    const mode = mindBtn.dataset.mind;
+    if (mode === "concepts") resetOpenToConcepts();
+    if (mode === "branches") {
+      openIds = new Set(["root"]);
+    }
+    if (mode === "current") {
+      expandTo(current);
+      openIds.add(current);
+      const n = byId[current];
+      if (n) (DATA.mind.children || []).forEach(branch => {
+        if (branch.cluster === n.cluster) openIds.add(branch.id);
+      });
+    }
+    view = "graph";
+    renderChrome();
+    renderMain();
+    return;
+  }
+  const viewBtn = e.target.closest("[data-view]");
+  if (viewBtn) {
+    view = viewBtn.dataset.view;
+    $("q").value = "";
+    renderChrome();
+    renderMain();
+    return;
+  }
+  const folderBtn = e.target.closest("[data-folder]");
+  if (folderBtn) {
+    folder = folderBtn.dataset.folder;
+    view = "framework";
+    renderChrome();
+    renderMain();
+    return;
+  }
+  const clusterBtn = e.target.closest("[data-cluster]");
+  if (clusterBtn) {
+    cluster = clusterBtn.dataset.cluster;
+    view = "graph";
+    openIds.add("root");
+    openIds.add("cluster-" + cluster);
+    $("q").value = "";
+    renderChrome();
+    renderMain();
+    const target = document.querySelector(`[data-twist="cluster-${cluster}"]`);
+    if (target) target.scrollIntoView({block:"nearest"});
+    return;
+  }
+  const nodeBtn = e.target.closest("[data-node]");
+  if (nodeBtn) {
+    e.preventDefault();
+    openNode(nodeBtn.dataset.node);
+  }
+});
+$("q").addEventListener("input", () => { renderMain(); });
+window.addEventListener("hashchange", () => {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (id && byId[id]) openNode(id, false);
+});
+
+resetOpenToConcepts();
+renderChrome();
+renderMain();
+const start = decodeURIComponent(location.hash.slice(1));
+openNode(start && byId[start] ? start : "wiki--overview", false);
+</script>
+</body>
+</html>

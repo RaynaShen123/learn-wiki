@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>__TITLE__</title>
+<style>
+:root {
+  --bg: #E6DFD8;
+  --paper: #F3EEE9;
+  --surface: #FFFCFA;
+  --line: #E8D6DB;
+  --ink: #403A38;
+  --muted: #7A726C;
+  --pink: #8F4E62;
+  --pink-soft: #F4E4E7;
+  --mint: #4F7362;
+  --mint-soft: #E8EFE9;
+  --shadow: 0 14px 36px rgba(143,78,98,.08);
+  --stage-w: 1440px;
+  --stage-h: 810px;
+  --font: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: var(--font); color: var(--ink); background: var(--bg); overflow: hidden; }
+button, input, textarea, select { font: inherit; }
+a { color: var(--pink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.stage-wrap { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--bg); }
+.layout {
+  width: var(--stage-w); height: var(--stage-h); position: relative; flex-shrink: 0; overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 90% at 10% 85%, rgba(196,138,154,.12) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 70% at 90% 12%, rgba(110,143,124,.10) 0%, transparent 58%),
+    linear-gradient(118deg, #F4F0EC 0%, #F3EEE9 40%, #F0E8E9 70%, #EBF0EB 100%);
+  transform-origin: center center;
+}
+.toc {
+  position: absolute; left: 10px; top: 14px; bottom: 14px; width: 208px; z-index: 40;
+  overflow: hidden; display: flex; flex-direction: column; color: #f5f5f5;
+  border-radius: 14px 0 0 14px;
+  background: linear-gradient(90deg, rgba(64,58,56,.74), rgba(64,58,56,.44) 48%, rgba(64,58,56,.12) 78%, transparent);
+}
+.toc-head { padding: 12px 12px 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.toc-head .t { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #E8B7C2; }
+.toc-head .s { font-size: 11px; color: rgba(255,255,255,.7); margin-top: 4px; line-height: 1.35; }
+.toc-list { padding: 6px 0 14px; flex: 1; overflow-y: auto; }
+.toc-sec { margin: 10px 12px 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: rgba(255,255,255,.5); }
+.toc-item {
+  display: flex; gap: 6px; width: 100%; padding: 6px 10px 6px 8px; border: 0; background: transparent;
+  color: rgba(255,255,255,.82); text-align: left; cursor: pointer; font-size: 12px; border-left: 2px solid transparent;
+}
+.toc-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+.toc-item.active { background: linear-gradient(90deg, rgba(143,78,98,.45), rgba(143,78,98,.08)); color: #fff; border-left-color: #C48A9A; }
+.toc-item .n { width: 18px; font-size: 11px; color: rgba(255,255,255,.45); }
+.page-notebook { position: absolute; left: 10px; top: 14px; bottom: 14px; z-index: 88; width: 28px; pointer-events: none; }
+.page-notebook .nb-tab {
+  pointer-events: auto; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 28px; min-height: 92px; padding: 10px 4px; border: 1px solid #B7DFF0; border-left: 0;
+  border-radius: 0 10px 10px 0; background: #D7F1FB; color: #C2185B; cursor: pointer;
+  writing-mode: vertical-rl; font-size: 13px; font-weight: 800; letter-spacing: .18em;
+}
+.page-notebook.open { width: 248px; pointer-events: auto; }
+.page-notebook.open .nb-tab { display: none; }
+.nb-book {
+  display: none; height: 100%; flex-direction: column;
+  background: linear-gradient(90deg, #C5E8F6 0 18px, transparent 18px), repeating-linear-gradient(#EAF7FC 0 27px, #D4EEF8 27px 28px);
+  border: 1px solid #B7DFF0; border-radius: 4px 14px 14px 4px; overflow: hidden;
+}
+.page-notebook.open .nb-book { display: flex; }
+.nb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px 2px 28px; }
+.nb-head .nb-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; color: #C2185B; white-space: nowrap; }
+.nb-head button { flex: 0 0 auto; height: 24px; border: 1px solid #C2185B; border-radius: 999px; padding: 0 8px; background: rgba(255,255,255,.35); color: #C2185B; cursor: pointer; white-space: nowrap; }
+.nb-page { padding: 0 12px 8px 28px; font-size: 11px; color: #C2185B; opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nb-text { flex: 1; width: 100%; resize: none; border: 0; outline: none; padding: 8px 14px 14px 28px; background: transparent; color: #C2185B; font-size: 16px; line-height: 28px; }
+.page-remarks { position: absolute; right: 10px; top: 14px; bottom: 14px; z-index: 88; width: 28px; pointer-events: none; }
+.page-remarks .rm-tab {
+  pointer-events: auto; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  width: 28px; min-height: 92px; padding: 10px 4px; border: 1px solid #D4B84A; border-right: 0;
+  border-radius: 10px 0 0 10px; background: #F8E36A; color: #3A2E10; cursor: pointer;
+  writing-mode: vertical-rl; font-size: 13px; font-weight: 800; letter-spacing: .18em;
+}
+.page-remarks .rm-tab.has-text::after { content: ""; display: block; width: 6px; height: 6px; margin: 8px auto 0; border-radius: 50%; background: #9A2410; }
+.deck { height: 100%; width: 100%; overflow: hidden; position: relative; z-index: 1; }
+.slide { position: absolute; inset: 0; display: none; flex-direction: column; padding: 48px 48px 118px 228px; overflow: hidden; }
+.slide.on { display: flex; }
+.kicker { margin: 0 0 6px; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: var(--mint); }
+h2 { margin: 0 0 8px; font-size: 24px; font-weight: 900; color: var(--pink); line-height: 1.28; }
+.body { flex: 1; min-height: 0; overflow: auto; }
+.bridge { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.grid2, .grid3 { display: grid; gap: 10px; }
+.grid2 { grid-template-columns: 1fr 1fr; }
+.grid3 { grid-template-columns: 1fr 1fr 1fr; }
+.card { background: rgba(255,252,250,.92); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); }
+.card h3 { margin: 0 0 6px; font-size: 15px; color: var(--pink); }
+.card p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.road { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+.road .step { background: rgba(255,252,250,.92); border: 1px solid var(--line); border-radius: 12px; padding: 10px 8px; text-align: center; }
+.road .step b { display: block; color: var(--pink); font-size: 18px; margin-bottom: 4px; }
+.road .step span { font-size: 12px; line-height: 1.35; }
+.wiki { margin: 8px 0 0; font-size: 12px; }
+.src { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.cover { flex: 1; display: grid; grid-template-columns: 1.28fr .72fr; gap: 18px; padding: 18px; border-radius: 22px; border: 1px solid rgba(168,107,126,.22); background: linear-gradient(118deg, #FBF6F4 0%, #F7E8EB 38%, #F1E6E8 62%, #E7F0EA 100%); }
+.cover h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.22; font-weight: 900; color: var(--pink); }
+.cover .sub { margin: 0 0 16px; font-size: 15px; line-height: 1.55; }
+.kpi b { display: block; font-size: 28px; color: var(--pink); }
+.kpi span { color: var(--muted); font-size: 12px; }
+.hl-bar {
+  position: absolute; right: 16px; top: 14px; z-index: 30;
+  display: flex; gap: 6px; align-items: center;
+}
+.hl-bar button {
+  height: 28px; border: 1px solid var(--line); border-radius: 999px;
+  padding: 0 10px; background: rgba(255,252,250,.94); cursor: pointer;
+  font-size: 12px; color: var(--ink);
+}
+.hl-bar button.on { background: #F6D56A; border-color: #D4B84A; color: #3A2E10; }
+.hl-bar button.erase.on { background: #E8D6DB; border-color: #C48A9A; color: #6A3040; }
+.hl-bar .hl-hint { font-size: 11px; color: var(--muted); }
+mark.hl-mark {
+  background: rgba(246, 213, 106, .78); color: inherit; padding: 0 1px; border-radius: 2px;
+}
+.layout.hl-on .slide h1,
+.layout.hl-on .slide h2,
+.layout.hl-on .slide .body,
+.layout.hl-erase .slide h1,
+.layout.hl-erase .slide h2,
+.layout.hl-erase .slide .body { cursor: text; }
+.layout.hl-erase mark.hl-mark { cursor: pointer; }
+.nav { position: absolute; left: 228px; right: 48px; bottom: 12px; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
+.nav button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,252,250,.92); cursor: pointer; }
+.pager { font-size: 12px; color: var(--muted); }
+.kb-dock {
+  position: absolute; left: 228px; right: 48px; bottom: 52px; z-index: 25;
+  background: rgba(255,252,250,.95); border: 1px solid var(--line); border-radius: 14px;
+  padding: 5px 10px; max-height: 36px; overflow: hidden;
+  transition: max-height .2s ease, padding .2s ease, box-shadow .2s ease;
+}
+.kb-dock.is-open {
+  max-height: 220px; overflow: visible; padding: 8px 10px;
+  box-shadow: 0 18px 40px rgba(64,58,56,.16);
+}
+.kb-dock:not(.is-open) .kb-form,
+.kb-dock:not(.is-open) .note-add,
+.kb-dock:not(.is-open) .kb-meta { display: none; }
+.kb-modes { display: flex; gap: 6px; margin: 0 0 8px; }
+.kb-dock:not(.is-open) .kb-modes { margin: 0; }
+.kb-modes button { height: 26px; border: 1px solid var(--line); border-radius: 999px; padding: 0 10px; background: var(--surface); cursor: pointer; font-size: 12px; }
+.kb-modes button.on { background: var(--pink); border-color: var(--pink); color: #fff; }
+.kb-form, .note-add { display: flex; gap: 6px; align-items: center; }
+.kb-form input, .kb-form textarea, .note-add input { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #fff; }
+.kb-form textarea { display: none; min-height: 44px; }
+.layout.edit-mode .kb-form input { display: none; }
+.layout.edit-mode .kb-form textarea { display: block; }
+.kb-form button, .note-add button { height: 30px; border: 1px solid var(--line); border-radius: 999px; padding: 0 10px; background: var(--surface); cursor: pointer; font-size: 12px; }
+.kb-reopen {
+  display: none; height: 30px; border: 1px solid var(--line); border-radius: 999px;
+  padding: 0 10px; background: var(--surface); cursor: pointer; font-size: 12px; color: var(--pink);
+}
+.layout.has-answer:not(.edit-mode) .kb-reopen { display: inline-flex; align-items: center; }
+.layout.edit-mode .kb-reopen, .kb-form[hidden] .kb-reopen { display: none; }
+.kb-meta { margin-top: 6px; font-size: 12px; color: var(--muted); }
+.slide-notes { position: absolute; inset: 0; pointer-events: none; z-index: 87; }
+.slide-note {
+  position: absolute; pointer-events: auto; width: 248px; background: #F8E36A; border: 1px solid #D4B84A;
+  border-radius: 2px 2px 10px 2px; box-shadow: 3px 8px 18px rgba(64,48,16,.28); color: #2C2410;
+  transform: rotate(-1.4deg); cursor: grab; padding: 10px 12px 8px; user-select: none;
+}
+.slide-note.open { width: 300px; }
+.slide-note .note-body { margin: 0; font-size: 13px; line-height: 1.45; }
+.slide-note .note-tools { display: flex; gap: 6px; margin-top: 8px; }
+.slide-note .note-tools button, .slide-note .note-tools select { font-size: 12px; }
+.slide-note.font-hand .note-body { font-family: "Hannotate SC", "HanziPen SC", "Xingkai SC", "Kaiti SC", "STKaiti", "KaiTi", cursive; }
+.slide-note.font-xing .note-body { font-family: "Xingkai SC", "STXingkai", "Kaiti SC", "STKaiti", cursive; }
+.slide-note.font-kai .note-body { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; }
+.slide-note.font-body .note-body { font-family: var(--font); }
+.md-mask { display: none; position: absolute; inset: 0; z-index: 90; background: rgba(64,58,56,.28); }
+.md-mask.open { display: flex; align-items: center; justify-content: center; }
+.md-panel { width: min(860px, 86%); max-height: 78%; overflow: auto; background: #FFFCFA; border-radius: 16px; padding: 16px 18px; }
+.md-panel header { display: flex; justify-content: space-between; gap: 12px; }
+.qa-mask {
+  position: absolute; inset: 0; z-index: 96; display: none;
+  background: transparent; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.qa-mask.open { display: flex; }
+.qa-panel {
+  width: min(860px, 86%); max-height: 78%; background: #FFFCFA; border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: 0 18px 48px rgba(64,58,56,.22);
+  display: flex; flex-direction: column; overflow: hidden; pointer-events: auto;
+}
+.qa-panel header {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+  padding: 14px 16px 12px; border-bottom: 1px solid var(--line); flex-shrink: 0;
+}
+.qa-panel .kicker { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--mint); }
+.qa-panel h2 { margin: 4px 0 0; font-size: 18px; line-height: 1.35; }
+.qa-panel header button, .qa-panel footer button, .qa-pick-actions button {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+  padding: 7px 14px; cursor: pointer; font-size: 13px; color: var(--ink);
+}
+.qa-body {
+  padding: 16px 20px; overflow: auto; font-size: 15px; line-height: 1.7;
+  user-select: text; cursor: text; flex: 1; min-height: 180px;
+}
+.qa-body p { margin: 0 0 10px; }
+.qa-body p:last-child { margin-bottom: 0; }
+::highlight(qa-note) { background: #F6D56A; color: inherit; }
+.qa-body mark.qa-kept { background: #F6D56A; color: inherit; padding: 0; }
+.qa-src { padding: 0 20px 10px; font-size: 12px; color: var(--muted); }
+.qa-src a { margin-right: 8px; }
+.qa-pick {
+  margin: 0 16px 10px; padding: 12px 14px 10px 28px;
+  border: 1px solid #D4B84A; border-radius: 2px 2px 10px 2px;
+  background-color: #F8E36A;
+  background-image:
+    linear-gradient(90deg, transparent 18px, rgba(196,72,72,.55) 18px, rgba(196,72,72,.55) 19px, transparent 19px),
+    linear-gradient(rgba(92,78,28,.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(92,78,28,.10) 1px, transparent 1px);
+  background-size: auto, 100% 22px, 22px 22px;
+  background-position: 0 0, 0 16px, 0 16px;
+  box-shadow: 2px 6px 14px rgba(64,48,16,.18);
+}
+.qa-pick[hidden] { display: none; }
+.qa-pick-label { margin: 0 0 4px; font-size: 12px; font-weight: 800; color: #5A4310; }
+.qa-pick-text {
+  margin: 0 0 8px; font-size: 16px; line-height: 22px; max-height: 88px; overflow: auto;
+  color: #241C0C; font-family: "Hannotate SC", "HanziPen SC", "Xingkai SC", "Kaiti SC", "STKaiti", "KaiTi", cursive;
+  white-space: pre-wrap;
+}
+.qa-pick-font {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin: 0 0 8px; font-size: 12px; color: #5A4310;
+}
+.qa-pick-font span { font-weight: 800; }
+.qa-pick-font label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.qa-pick-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.qa-pick-actions .ok { background: #8A6A18; border-color: #8A6A18; color: #fff; }
+.qa-panel footer {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 16px 14px; border-top: 1px solid var(--line); flex-shrink: 0;
+}
+.qa-panel footer p { margin: 0; font-size: 12px; color: var(--muted); }
+.qa-panel footer button.mark { background: var(--pink); border-color: var(--pink); color: #fff; }
+.qa-panel footer button:disabled { opacity: .45; cursor: default; }
+.note-add[hidden], .kb-form[hidden] { display: none; }
+.cover { min-height: 520px; }
+.slide .body { font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="stage-wrap">
+  <div class="layout" id="layout">
+    <nav class="toc">
+      <div class="toc-head">
+        <div class="t">目录</div>
+        <div class="s" id="tocSub">学习汇报</div>
+      </div>
+      <div class="toc-list" id="toc"></div>
+    </nav>
+    <aside class="page-notebook" id="pageNotebook">
+      <button type="button" class="nb-tab" id="nbTab">笔记</button>
+      <div class="nb-book">
+        <div class="nb-head">
+          <div class="nb-title">本页笔记</div>
+          <button type="button" id="nbClose">收起</button>
+        </div>
+        <div class="nb-page" id="nbPage">第 1 页</div>
+        <textarea class="nb-text" id="nbText" placeholder="写下本页笔记"></textarea>
+      </div>
+    </aside>
+    <aside class="page-remarks" id="pageRemarks">
+      <button type="button" class="rm-tab" id="rmTab">备注</button>
+    </aside>
+    <div class="deck" id="deck"></div>
+    <div class="hl-bar" id="hlBar">
+      <button type="button" id="hlToggle" aria-pressed="false" title="打开后选中文字即可高亮">荧光笔</button>
+      <button type="button" class="erase" id="hlErase" aria-pressed="false" title="打开后点高亮或选中文字即可擦掉">橡皮擦</button>
+      <span class="hl-hint" id="hlHint" hidden>选中文字即可高亮</span>
+    </div>
+    <div class="kb-dock" id="kbDock">
+      <div class="kb-modes" id="kbModes">
+        <button type="button" class="on" data-mode="ask">知识问答</button>
+        <button type="button" data-mode="edit">改本页</button>
+        <button type="button" data-mode="note">钉便利贴</button>
+      </div>
+      <form class="kb-form" id="kbForm">
+        <input id="kbInput" type="text" autocomplete="off" placeholder="问这一页或整个知识库">
+        <textarea id="kbEditInput" rows="2" placeholder="例如：把这一页写成定义和术语"></textarea>
+        <button type="submit">发送</button>
+        <button type="button" id="kbClear">清空</button>
+        <button type="button" class="kb-reopen" id="kbReopen">查看回答</button>
+      </form>
+      <form class="note-add" id="noteAdd" hidden>
+        <input id="noteInput" type="text" autocomplete="off" placeholder="写下要钉在本页的便利贴">
+        <button type="submit">发送</button>
+        <button type="button" id="noteClear">清空</button>
+      </form>
+      <div class="kb-meta" id="kbHint">翻页用左右方向键，或点底部箭头。</div>
+    </div>
+    <div class="nav">
+      <button type="button" id="prevBtn" aria-label="上一页">↑</button>
+      <span class="pager" id="pager">1 / 1</span>
+      <button type="button" id="nextBtn" aria-label="下一页">↓</button>
+    </div>
+    <div class="md-mask" id="mdMask">
+      <div class="md-panel">
+        <header>
+          <div>
+            <h2 id="mdTitle">阅读</h2>
+            <div class="src" id="mdPath"></div>
+          </div>
+          <button type="button" id="mdClose">关闭</button>
+        </header>
+        <div id="mdBody"></div>
+      </div>
+    </div>
+    <div class="qa-mask" id="qaMask">
+      <div class="qa-panel" role="dialog" aria-modal="false" aria-labelledby="qaTitle">
+        <header>
+          <div>
+            <div class="kicker" id="qaKind">知识问答</div>
+            <h2 id="qaTitle"></h2>
+          </div>
+          <button type="button" id="qaClose">关闭</button>
+        </header>
+        <div class="qa-body" id="qaBody"></div>
+        <div class="qa-src" id="qaSrc"></div>
+        <div class="qa-pick" id="qaPick" hidden>
+          <p class="qa-pick-label">将这段文字选定为备注</p>
+          <p class="qa-pick-text" id="qaPickText"></p>
+          <div class="qa-pick-font" id="qaPickFont">
+            <span>字体</span>
+            <label><input type="radio" name="qaNoteFont" value="hand" checked> 手写体</label>
+            <label><input type="radio" name="qaNoteFont" value="xing"> 行楷</label>
+            <label><input type="radio" name="qaNoteFont" value="kai"> 楷体</label>
+            <label><input type="radio" name="qaNoteFont" value="body"> 正文</label>
+          </div>
+          <div class="qa-pick-actions">
+            <button type="button" id="qaPickCancel">取消</button>
+            <button type="button" class="ok" id="qaPickOk">确认，钉在本页</button>
+          </div>
+        </div>
+        <footer>
+          <p id="qaHint">选中回答里的文字，再点「选定为备注」。按住 Ctrl 或 Command 可跳着选几段。</p>
+          <button type="button" class="mark" id="qaMark" disabled>选定为备注</button>
+        </footer>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="qa_index.js"></script>
+<script src="md_pages.js"></script>
+<script>
+const STUDY = __STUDY__;
+const SLIDES = __SLIDES__;
+const STORE = STUDY.store;
+const NOTE_KEY = STORE + "-notes";
+const BOOK_KEY = STORE + "-book";
+const EDIT_KEY = STORE + "-edits";
+const HL_KEY = STORE + "-highlights";
+const HL_MODE_KEY = STORE + "-hl-tool";
+const EDIT_API = (location.port === String(STUDY.port)) ? "" : ("http://127.0.0.1:" + STUDY.port);
+let idx = 0;
+let mode = "ask";
+let remarksOpen = false;
+let notebookOpen = false;
+let lastAsk = null;
+let qaPick = "";
+let qaPieces = [];
+let qaAdd = false;
+const undoStack = {};
+const NOTE_FONTS = {
+  hand: '"Hannotate SC", "HanziPen SC", "Xingkai SC", "Kaiti SC", "STKaiti", "KaiTi", cursive',
+  xing: '"Xingkai SC", "STXingkai", "Kaiti SC", "STKaiti", cursive',
+  kai: '"Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif',
+  body: "var(--font)"
+};
+
+function current() { return SLIDES[idx]; }
+function currentSlideEl() { return document.querySelector(".slide.on"); }
+function escapeHtml(t) { return String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;" }[c])); }
+function loadJson(key) { try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch (err) { return {}; } }
+function saveJson(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+function setHint(text) { document.getElementById("kbHint").textContent = text; }
+
+function loadHighlights() { return loadJson(HL_KEY); }
+function saveHighlights(all) { saveJson(HL_KEY, all); }
+function hlTool() {
+  const saved = localStorage.getItem(HL_MODE_KEY);
+  return saved === "mark" || saved === "erase" ? saved : "";
+}
+function setHlTool(tool) {
+  localStorage.setItem(HL_MODE_KEY, tool || "");
+  syncHlChrome();
+}
+function hlOn() { return hlTool() === "mark"; }
+function eraseOn() { return hlTool() === "erase"; }
+let hlEraseDragged = false;
+function syncHlChrome() {
+  const tool = hlTool();
+  const layout = document.getElementById("layout");
+  layout.classList.toggle("hl-on", tool === "mark");
+  layout.classList.toggle("hl-erase", tool === "erase");
+  const markBtn = document.getElementById("hlToggle");
+  const eraseBtn = document.getElementById("hlErase");
+  markBtn.classList.toggle("on", tool === "mark");
+  eraseBtn.classList.toggle("on", tool === "erase");
+  markBtn.setAttribute("aria-pressed", tool === "mark" ? "true" : "false");
+  eraseBtn.setAttribute("aria-pressed", tool === "erase" ? "true" : "false");
+  const hint = document.getElementById("hlHint");
+  hint.hidden = !tool;
+  hint.textContent = tool === "erase" ? "点高亮或选中文字即可擦掉" : "选中文字即可高亮";
+}
+function highlightRoot() { return currentSlideEl(); }
+function highlightTextNodes(root) {
+  const nodes = [];
+  if (!root) return nodes;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue) return NodeFilter.FILTER_REJECT;
+      const parent = node.parentElement;
+      if (parent && parent.closest(".slide-notes, script, style")) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  return nodes;
+}
+function highlightRootText(root) {
+  return highlightTextNodes(root).map(node => node.nodeValue).join("");
+}
+function unwrapHighlights(root) {
+  if (!root) return;
+  root.querySelectorAll("mark.hl-mark").forEach(mark => {
+    const parent = mark.parentNode;
+    while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+    parent.removeChild(mark);
+    parent.normalize();
+  });
+}
+function offsetInHighlightRoot(root, container, offset) {
+  const nodes = highlightTextNodes(root);
+  let pos = 0;
+  if (container.nodeType === Node.TEXT_NODE) {
+    for (const node of nodes) {
+      if (node === container) return pos + offset;
+      pos += node.nodeValue.length;
+    }
+  }
+  const probe = document.createRange();
+  try { probe.setStart(container, offset); }
+  catch (err) { return pos; }
+  probe.collapse(true);
+  for (const node of nodes) {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    if (probe.compareBoundaryPoints(Range.START_TO_START, range) <= 0) return pos;
+    pos += node.nodeValue.length;
+  }
+  return pos;
+}
+function rangeFromHighlightOffsets(root, start, end) {
+  const nodes = highlightTextNodes(root);
+  let pos = 0;
+  let startNode = null;
+  let startOff = 0;
+  let endNode = null;
+  let endOff = 0;
+  for (const node of nodes) {
+    const next = pos + node.nodeValue.length;
+    if (!startNode && start <= next) {
+      startNode = node;
+      startOff = Math.max(0, start - pos);
+    }
+    if (end <= next) {
+      endNode = node;
+      endOff = Math.max(0, end - pos);
+      break;
+    }
+    pos = next;
+  }
+  if (!startNode || !endNode) return null;
+  const range = document.createRange();
+  range.setStart(startNode, startOff);
+  range.setEnd(endNode, endOff);
+  return range;
+}
+function wrapHighlightRange(range, id) {
+  const root = highlightRoot();
+  const nodes = highlightTextNodes(root).filter(node => range.intersectsNode(node));
+  nodes.forEach(node => {
+    const original = node.nodeValue;
+    let start = 0;
+    let end = original.length;
+    if (node === range.startContainer) start = range.startOffset;
+    if (node === range.endContainer) end = range.endOffset;
+    if (start >= end) return;
+    let mid = node;
+    if (start > 0) mid = node.splitText(start);
+    if (end < original.length) mid.splitText(end - start);
+    const mark = document.createElement("mark");
+    mark.classList.add("hl-mark");
+    mark.dataset.hl = id;
+    mid.parentNode.insertBefore(mark, mid);
+    mark.appendChild(mid);
+  });
+}
+function resolveHighlight(item, text) {
+  if (text.slice(item.start, item.end) === item.text) return item;
+  const found = text.indexOf(item.text);
+  if (found < 0) return null;
+  return { id: item.id, text: item.text, start: found, end: found + item.text.length };
+}
+function applyHighlights() {
+  const slide = highlightRoot();
+  if (!slide) return;
+  unwrapHighlights(slide);
+  const text = highlightRootText(slide);
+  (loadHighlights()[current().id] || []).forEach(item => {
+    const resolved = resolveHighlight(item, text);
+    if (!resolved) return;
+    const range = rangeFromHighlightOffsets(slide, resolved.start, resolved.end);
+    if (range) wrapHighlightRange(range, resolved.id);
+  });
+}
+function mergeHighlights(list, text) {
+  const sorted = list.slice().sort((a, b) => a.start - b.start || a.end - b.end);
+  const merged = [];
+  sorted.forEach(item => {
+    const last = merged[merged.length - 1];
+    if (last && item.start <= last.end) {
+      last.end = Math.max(last.end, item.end);
+      last.text = text.slice(last.start, last.end);
+    } else {
+      merged.push({ id: item.id, text: item.text, start: item.start, end: item.end });
+    }
+  });
+  return merged;
+}
+function highlightBlocked(node) {
+  const el = node && (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
+  return !!(el && el.closest(".slide-notes, .hl-bar, .kb-dock, .toc, .nav, .page-notebook, .page-remarks"));
+}
+function addHighlightFromSelection() {
+  const sel = window.getSelection();
+  const root = highlightRoot();
+  if (!sel || sel.isCollapsed || !sel.rangeCount || !root) return false;
+  const range = sel.getRangeAt(0);
+  if (!root.contains(range.commonAncestorContainer)) return false;
+  if (highlightBlocked(range.startContainer)) return false;
+  const start = offsetInHighlightRoot(root, range.startContainer, range.startOffset);
+  const end = offsetInHighlightRoot(root, range.endContainer, range.endOffset);
+  unwrapHighlights(root);
+  const from = Math.min(start, end);
+  const to = Math.max(start, end);
+  const text = highlightRootText(root);
+  const picked = text.slice(from, to);
+  if (!picked.trim()) {
+    applyHighlights();
+    return false;
+  }
+  const all = loadHighlights();
+  const id = current().id;
+  all[id] = mergeHighlights([...(all[id] || []), {
+    id: Date.now().toString(36),
+    text: picked,
+    start: from,
+    end: to
+  }], text);
+  saveHighlights(all);
+  applyHighlights();
+  sel.removeAllRanges();
+  return true;
+}
+function removeHighlight(id) {
+  const all = loadHighlights();
+  const slideId = current().id;
+  all[slideId] = (all[slideId] || []).filter(item => item.id !== id);
+  if (!all[slideId].length) delete all[slideId];
+  saveHighlights(all);
+  applyHighlights();
+}
+function selectionHighlightOffsets() {
+  const sel = window.getSelection();
+  const root = highlightRoot();
+  if (!sel || sel.isCollapsed || !sel.rangeCount || !root) return null;
+  const range = sel.getRangeAt(0);
+  if (!root.contains(range.commonAncestorContainer)) return null;
+  if (highlightBlocked(range.startContainer)) return null;
+  const start = offsetInHighlightRoot(root, range.startContainer, range.startOffset);
+  const end = offsetInHighlightRoot(root, range.endContainer, range.endOffset);
+  return { from: Math.min(start, end), to: Math.max(start, end) };
+}
+function eraseHighlightsFromSelection() {
+  const picked = selectionHighlightOffsets();
+  const sel = window.getSelection();
+  if (!picked) return false;
+  const root = highlightRoot();
+  unwrapHighlights(root);
+  const text = highlightRootText(root);
+  const all = loadHighlights();
+  const id = current().id;
+  const next = [];
+  (all[id] || []).forEach(item => {
+    const resolved = resolveHighlight(item, text);
+    if (!resolved) return;
+    if (resolved.end <= picked.from || resolved.start >= picked.to) {
+      next.push(resolved);
+      return;
+    }
+    if (resolved.start < picked.from) {
+      next.push({
+        id: resolved.id + "a",
+        text: text.slice(resolved.start, picked.from),
+        start: resolved.start,
+        end: picked.from
+      });
+    }
+    if (resolved.end > picked.to) {
+      next.push({
+        id: resolved.id + "b",
+        text: text.slice(picked.to, resolved.end),
+        start: picked.to,
+        end: resolved.end
+      });
+    }
+  });
+  if (next.length) all[id] = next;
+  else delete all[id];
+  saveHighlights(all);
+  applyHighlights();
+  if (sel) sel.removeAllRanges();
+  return true;
+}
+
+function fitStage() {
+  const layout = document.getElementById("layout");
+  const scale = Math.min(window.innerWidth / 1440, window.innerHeight / 810);
+  layout.style.transform = "scale(" + scale + ")";
+}
+
+function renderToc() {
+  const toc = document.getElementById("toc");
+  let html = "";
+  let last = "";
+  SLIDES.forEach((s, i) => {
+    if (s.section !== last) { html += `<div class="toc-sec">${escapeHtml(s.section)}</div>`; last = s.section; }
+    html += `<button class="toc-item${i===idx?" active":""}" data-i="${i}"><span class="n">${String(i+1).padStart(2,"0")}</span><span>${escapeHtml(s.title)}</span></button>`;
+  });
+  toc.innerHTML = html;
+  document.getElementById("tocSub").textContent = current().section + " · " + current().title + "（" + (idx+1) + "/" + SLIDES.length + "）";
+}
+
+function snapshotSlide() {
+  const slide = currentSlideEl();
+  if (!slide) return null;
+  unwrapHighlights(slide);
+  const title = slide.querySelector("h1, h2");
+  const body = slide.querySelector(".body");
+  const snap = { title: title ? title.textContent : "", body: body ? body.innerHTML : "" };
+  applyHighlights();
+  return snap;
+}
+function applySnapshot(snap) {
+  const slide = currentSlideEl();
+  if (!slide || !snap) return;
+  const title = slide.querySelector("h1, h2");
+  const body = slide.querySelector(".body");
+  if (title && snap.title) title.textContent = snap.title;
+  if (body && snap.body) body.innerHTML = snap.body;
+}
+function persistEdit() {
+  const all = loadJson(EDIT_KEY);
+  all[current().id] = snapshotSlide();
+  saveJson(EDIT_KEY, all);
+}
+function applySavedEdit() {
+  const snap = loadJson(EDIT_KEY)[current().id];
+  if (snap) applySnapshot(snap);
+}
+
+function renderSlide() {
+  const s = current();
+  const deck = document.getElementById("deck");
+  if (s.cover) {
+    deck.innerHTML = `<section class="slide on"><div class="body">${s.html}</div></section>`;
+  } else {
+    deck.innerHTML = `<section class="slide on"><p class="kicker">${escapeHtml(s.section)}</p><h2>${escapeHtml(s.title)}</h2><div class="body">${s.html}</div></section>`;
+  }
+  document.getElementById("pager").textContent = (idx+1) + " / " + SLIDES.length;
+  applySavedEdit();
+  applyHighlights();
+  renderNotes();
+  renderNotebook();
+  renderToc();
+}
+function go(n) {
+  saveNotebook();
+  idx = Math.max(0, Math.min(SLIDES.length - 1, n));
+  renderSlide();
+}
+
+function saveNotebook() {
+  const all = loadJson(BOOK_KEY);
+  const text = document.getElementById("nbText").value;
+  if (text) all[current().id] = text; else delete all[current().id];
+  saveJson(BOOK_KEY, all);
+}
+function renderNotebook() {
+  const text = loadJson(BOOK_KEY)[current().id] || "";
+  document.getElementById("nbText").value = text;
+  document.getElementById("nbPage").textContent = "第 " + (idx+1) + " 页 · " + current().title;
+  document.getElementById("pageNotebook").classList.toggle("open", notebookOpen);
+}
+
+function loadNotes() { return loadJson(NOTE_KEY); }
+function saveNotes(all) { saveJson(NOTE_KEY, all); }
+function pinNote(text, extra) {
+  const all = loadNotes();
+  const id = current().id;
+  all[id] = all[id] || [];
+  const font = extra && NOTE_FONTS[extra.font] ? extra.font : "hand";
+  all[id].push(Object.assign({ id: Date.now().toString(36), text: text, excerpt: true, font: font }, extra || {}, { font: font }));
+  saveNotes(all);
+  remarksOpen = true;
+  renderNotes();
+}
+function renderNotes() {
+  const host = document.getElementById("layout");
+  host.querySelectorAll(".slide-notes").forEach(el => el.remove());
+  const notes = loadNotes()[current().id] || [];
+  document.getElementById("rmTab").classList.toggle("has-text", notes.length > 0);
+  document.getElementById("rmTab").textContent = remarksOpen ? "收起" : "备注";
+  if (!remarksOpen || !notes.length) return;
+  const layer = document.createElement("div");
+  layer.className = "slide-notes";
+  notes.forEach((note, i) => {
+    const card = document.createElement("div");
+    card.className = "slide-note" + (note.open ? " open" : "") + (note.font ? " font-" + note.font : "");
+    card.dataset.noteId = note.id;
+    card.style.left = (note.x || (1080 - i * 18)) + "px";
+    card.style.top = (note.y || (70 + i * 28)) + "px";
+    card.innerHTML = `<p class="note-body">${escapeHtml(note.text)}</p><div class="note-tools"><button type="button" class="fold">${note.open ? "收起" : "展开"}</button><button type="button" class="drop">去掉</button></div>`;
+    card.querySelector(".fold").addEventListener("click", ev => {
+      ev.stopPropagation();
+      const all = loadNotes();
+      all[current().id] = (all[current().id] || []).map(item => item.id === note.id ? Object.assign({}, item, { open: !item.open }) : item);
+      saveNotes(all);
+      renderNotes();
+    });
+    card.querySelector(".drop").addEventListener("click", ev => {
+      ev.stopPropagation();
+      const all = loadNotes();
+      all[current().id] = (all[current().id] || []).filter(item => item.id !== note.id);
+      saveNotes(all);
+      renderNotes();
+    });
+    bindDrag(card, note);
+    layer.appendChild(card);
+  });
+  host.appendChild(layer);
+}
+function stageScale() {
+  const layout = document.getElementById("layout");
+  const rect = layout.getBoundingClientRect();
+  return rect.width / 1440 || 1;
+}
+function bindDrag(card, note) {
+  card.addEventListener("pointerdown", ev => {
+    if (ev.target.closest("button")) return;
+    ev.preventDefault();
+    const startX = ev.clientX, startY = ev.clientY;
+    const origLeft = parseFloat(card.style.left) || 0;
+    const origTop = parseFloat(card.style.top) || 0;
+    const scale = stageScale();
+    const onMove = e => {
+      card.style.left = (origLeft + (e.clientX - startX) / scale) + "px";
+      card.style.top = (origTop + (e.clientY - startY) / scale) + "px";
+    };
+    const onUp = () => {
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp);
+      const all = loadNotes();
+      all[current().id] = (all[current().id] || []).map(item => item.id === note.id ? Object.assign({}, item, {
+        x: Math.round(parseFloat(card.style.left) || 0),
+        y: Math.round(parseFloat(card.style.top) || 0)
+      }) : item);
+      saveNotes(all);
+    };
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", onUp);
+  });
+}
+
+function sourceHtml(sources) {
+  return (sources || []).map(s => s.url
+    ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title || s.url)}</a>`
+    : (s.path && /\.md$/i.test(s.path) ? `<a href="${escapeHtml(s.path)}">${escapeHtml(s.title || s.path)}</a>` : `<span>${escapeHtml(s.title || s.path || "")}</span>`)).join("　");
+}
+function openQa(item) {
+  if (!item || !item.text) return;
+  lastAsk = item;
+  qaPick = "";
+  qaPieces = [];
+  qaAdd = false;
+  clearQaHighlights();
+  document.getElementById("qaKind").textContent = item.web ? "知识库 + 联网" : "知识问答";
+  document.getElementById("qaTitle").textContent = item.q || "回答";
+  const paras = String(item.text || "").split(/\n+/).map(s => s.trim()).filter(Boolean);
+  document.getElementById("qaBody").innerHTML = (paras.length ? paras : [item.text || ""]).map(p => `<p>${escapeHtml(p)}</p>`).join("");
+  const src = sourceHtml(item.sources);
+  document.getElementById("qaSrc").innerHTML = (item.web ? "含联网补充　" : "") + (src ? "依据：" + src : "");
+  document.getElementById("qaPick").hidden = true;
+  document.getElementById("qaMark").disabled = true;
+  document.getElementById("qaHint").textContent = "选中回答里的文字，再点「选定为备注」。按住 Ctrl 或 Command 可跳着选几段。";
+  document.getElementById("qaMask").classList.add("open");
+  document.getElementById("layout").classList.add("has-answer");
+}
+function closeQa() {
+  document.getElementById("qaMask").classList.remove("open");
+  document.getElementById("qaPick").hidden = true;
+  qaPick = "";
+  qaPieces = [];
+  qaAdd = false;
+  clearQaHighlights();
+  window.getSelection() && window.getSelection().removeAllRanges();
+}
+function qaModifier(ev) {
+  return !!(ev && (ev.ctrlKey || ev.metaKey));
+}
+function normalizeQaText(text) {
+  return String(text || "").replace(/\s+/g, " ").trim();
+}
+function currentQaRange() {
+  const body = document.getElementById("qaBody");
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+  const range = sel.getRangeAt(0);
+  const node = range.commonAncestorContainer;
+  if (node !== body && !body.contains(node)) return null;
+  return range.cloneRange();
+}
+function joinedQaPick() {
+  return (qaPieces || []).map(piece => piece.text).filter(Boolean).join("\n");
+}
+function clearQaHighlights() {
+  if (window.CSS && CSS.highlights) CSS.highlights.delete("qa-note");
+  document.querySelectorAll("#qaBody mark.qa-kept").forEach(mark => {
+    const parent = mark.parentNode;
+    if (!parent) return;
+    while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+    parent.removeChild(mark);
+    parent.normalize();
+  });
+}
+function paintQaHighlights() {
+  const ranges = (qaPieces || []).map(piece => piece.range).filter(range => {
+    try { return range && range.toString(); } catch (err) { return false; }
+  });
+  if (window.CSS && CSS.highlights && typeof Highlight !== "undefined") {
+    if (!ranges.length) CSS.highlights.delete("qa-note");
+    else CSS.highlights.set("qa-note", new Highlight(...ranges));
+    return;
+  }
+  ranges.forEach(range => {
+    try {
+      const mark = document.createElement("mark");
+      mark.className = "qa-kept";
+      range.surroundContents(mark);
+    } catch (err) {}
+  });
+}
+function rememberQaPiece(range, add) {
+  const text = normalizeQaText(range.toString());
+  if (!text) return;
+  if (!add) {
+    qaPieces = [{ text, range }];
+    return;
+  }
+  if ((qaPieces || []).some(piece => piece.text === text)) return;
+  qaPieces = (qaPieces || []).concat([{ text, range }]);
+}
+function readQaSelection() {
+  const live = currentQaRange();
+  if (live) return normalizeQaText(live.toString());
+  return joinedQaPick();
+}
+function syncQaMark(ev) {
+  const add = qaAdd || qaModifier(ev);
+  const range = currentQaRange();
+  if (range) rememberQaPiece(range, add);
+  else if (!add && ev && ev.type === "mouseup") {
+    qaPieces = [];
+  }
+  paintQaHighlights();
+  const text = joinedQaPick();
+  qaPick = text;
+  document.getElementById("qaMark").disabled = !text;
+  if (text && (qaPieces || []).length > 1) {
+    document.getElementById("qaHint").textContent = "已跳着选了 " + qaPieces.length + " 段。可继续按住 Ctrl 或 Command 加选，再点「选定为备注」。";
+  }
+}
+function selectedNoteFont() {
+  const el = document.querySelector('input[name="qaNoteFont"]:checked');
+  return (el && NOTE_FONTS[el.value]) ? el.value : "hand";
+}
+function applyPickPreviewFont() {
+  document.getElementById("qaPickText").style.fontFamily = NOTE_FONTS[selectedNoteFont()];
+}
+function startQaPick() {
+  const live = currentQaRange();
+  if (live && !(qaPieces || []).length) rememberQaPiece(live, false);
+  const text = joinedQaPick() || readQaSelection() || qaPick || "";
+  if (!text) {
+    document.getElementById("qaHint").textContent = "先在回答里选中文字。按住 Ctrl 或 Command 可跳着选几段。";
+    return;
+  }
+  if (text.length > 400) {
+    document.getElementById("qaHint").textContent = "这段太长。请缩短到 400 字以内再选定。";
+    return;
+  }
+  qaPick = text;
+  document.getElementById("qaPickText").textContent = text;
+  applyPickPreviewFont();
+  document.getElementById("qaPick").hidden = false;
+  document.getElementById("qaHint").textContent = "确认后，这些文字会以便利贴钉在本页上。";
+}
+async function askRemote(question) {
+  const created = await fetch(EDIT_API + "/api/kb-ask", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question, slideId: current().id, title: current().title })
+  });
+  if (!created.ok) throw new Error("ask");
+  const job = await created.json();
+  if (job.text) return job;
+  for (let i = 0; i < 180; i++) {
+    await new Promise(r => setTimeout(r, 1000));
+    const res = await fetch(EDIT_API + "/api/kb-ask/" + job.id, { cache: "no-store" });
+    if (!res.ok) throw new Error("poll");
+    const data = await res.json();
+    if (data.status === "done") return { text: data.text, sources: data.sources || [], web: !!data.web };
+    if (data.status === "error") throw new Error(data.error || "ask");
+  }
+  throw new Error("timeout");
+}
+async function askKB(q) {
+  const question = q.trim();
+  if (!question) return;
+  setHint("正在写成与对话相同的完整回答…");
+  let ans;
+  try { ans = await askRemote(question); }
+  catch (err) {
+    setHint("问答服务没接通。请先运行学习汇报本地服务。");
+    return;
+  }
+  const item = { q: question, text: ans.text, sources: ans.sources || [], web: !!ans.web };
+  openQa(item);
+  setHint(ans.web
+    ? "回答已结合知识库和联网资料，并在弹窗打开。选中一段文字，选定为备注后会钉在本页。"
+    : "回答已在弹窗打开。选中一段文字，选定为备注后会钉在本页。");
+}
+
+function localEdit(instruction) {
+  const q = instruction.trim();
+  if (q === "恢复本页") {
+    const all = loadJson(EDIT_KEY);
+    delete all[current().id];
+    saveJson(EDIT_KEY, all);
+    renderSlide();
+    return "本页已恢复。";
+  }
+  if (q === "撤销") {
+    const stack = undoStack[current().id] || [];
+    const snap = stack.pop();
+    if (!snap) return "没有可撤销的改动。";
+    applySnapshot(snap);
+    persistEdit();
+    return "已撤销上一次改动。";
+  }
+  return "";
+}
+async function askEdit(instruction) {
+  const q = instruction.trim();
+  if (!q) return;
+  const local = localEdit(q);
+  if (local) { setHint(local); return; }
+  const slide = currentSlideEl();
+  const titleEl = slide.querySelector("h1, h2");
+  const body = slide.querySelector(".body");
+  setHint("正在改这一页…");
+  try {
+    const created = await fetch(EDIT_API + "/api/page-edit", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        slideId: current().id, section: current().section,
+        title: titleEl ? titleEl.textContent : current().title,
+        bodyHtml: body ? body.innerHTML : "", instruction: q
+      })
+    });
+    if (!created.ok) throw new Error("submit");
+    const job = await created.json();
+    for (let i = 0; i < 24; i++) {
+      await new Promise(r => setTimeout(r, 500));
+      const res = await fetch(EDIT_API + "/api/page-edit/" + job.id, { cache: "no-store" });
+      const data = await res.json();
+      if (data.status === "done") {
+        undoStack[current().id] = undoStack[current().id] || [];
+        undoStack[current().id].push(snapshotSlide());
+        applySnapshot({ title: data.title, body: data.bodyHtml });
+        persistEdit();
+        setHint(data.reply || "本页已按你的要求改过。改动保存在本机，说「恢复本页」可还原。");
+        return;
+      }
+      if (data.status === "error") throw new Error(data.error || "edit");
+    }
+    throw new Error("timeout");
+  } catch (err) {
+    setHint("改本页服务没接通。请先运行学习汇报本地服务，再用自然语言改这一页。");
+  }
+}
+
+function openMarkdown(path) {
+  const pages = window.MD_PAGES || {};
+  const text = pages[path];
+  if (!text) return;
+  document.getElementById("mdTitle").textContent = path;
+  document.getElementById("mdPath").textContent = path;
+  document.getElementById("mdBody").innerHTML = "<pre>" + escapeHtml(text) + "</pre>";
+  document.getElementById("mdMask").classList.add("open");
+}
+
+document.getElementById("toc").addEventListener("click", ev => {
+  const btn = ev.target.closest("[data-i]");
+  if (btn) go(Number(btn.dataset.i));
+});
+document.getElementById("prevBtn").addEventListener("click", () => go(idx - 1));
+document.getElementById("nextBtn").addEventListener("click", () => go(idx + 1));
+document.getElementById("nbTab").addEventListener("click", () => { notebookOpen = true; renderNotebook(); });
+document.getElementById("nbClose").addEventListener("click", () => { saveNotebook(); notebookOpen = false; renderNotebook(); });
+document.getElementById("nbText").addEventListener("input", saveNotebook);
+document.getElementById("rmTab").addEventListener("click", () => { remarksOpen = !remarksOpen; renderNotes(); });
+document.getElementById("hlToggle").addEventListener("click", () => {
+  setHlTool(hlTool() === "mark" ? "" : "mark");
+});
+document.getElementById("hlErase").addEventListener("click", () => {
+  setHlTool(hlTool() === "erase" ? "" : "erase");
+});
+document.getElementById("deck").addEventListener("mouseup", ev => {
+  if (mode === "edit" && document.getElementById("kbDock").classList.contains("is-open")) return;
+  if (ev.target.closest(".slide-note, a[href], img, button")) return;
+  if (hlOn()) addHighlightFromSelection();
+  else if (eraseOn()) hlEraseDragged = eraseHighlightsFromSelection();
+});
+function setDockOpen(open) {
+  document.getElementById("kbDock").classList.toggle("is-open", !!open);
+}
+function focusDockField() {
+  if (mode === "note") document.getElementById("noteInput").focus();
+  else if (mode === "edit") document.getElementById("kbEditInput").focus();
+  else document.getElementById("kbInput").focus();
+}
+document.getElementById("kbModes").addEventListener("click", ev => {
+  const btn = ev.target.closest("button[data-mode]");
+  if (!btn) return;
+  const dock = document.getElementById("kbDock");
+  const sameMode = mode === btn.dataset.mode;
+  if (dock.classList.contains("is-open") && sameMode) {
+    setDockOpen(false);
+    return;
+  }
+  mode = btn.dataset.mode;
+  document.querySelectorAll("#kbModes button").forEach(el => el.classList.toggle("on", el === btn));
+  document.getElementById("layout").classList.toggle("edit-mode", mode === "edit");
+  document.getElementById("noteAdd").hidden = mode !== "note";
+  document.getElementById("kbForm").hidden = mode === "note";
+  if (mode === "edit") setHint("直接写要怎么改这一页。说「恢复本页」可还原。");
+  else if (mode === "note") setHint("写下便利贴内容，钉在本页。可拖动。");
+  else setHint("问这一页或整个知识库。");
+  setDockOpen(true);
+  focusDockField();
+});
+document.addEventListener("click", ev => {
+  const dock = document.getElementById("kbDock");
+  if (!dock.classList.contains("is-open")) return;
+  if (ev.target.closest("#kbDock, #qaMask, #mdMask")) return;
+  setDockOpen(false);
+});
+document.getElementById("kbForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  if (mode === "edit") {
+    askEdit(document.getElementById("kbEditInput").value);
+    document.getElementById("kbEditInput").value = "";
+  } else {
+    askKB(document.getElementById("kbInput").value);
+    document.getElementById("kbInput").value = "";
+  }
+});
+document.getElementById("noteAdd").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const text = document.getElementById("noteInput").value.trim();
+  if (!text) return;
+  pinNote(text);
+  document.getElementById("noteInput").value = "";
+  setHint("便利贴已钉在本页，可拖动。");
+});
+document.getElementById("kbClear").addEventListener("click", () => {
+  document.getElementById("kbInput").value = "";
+  document.getElementById("kbEditInput").value = "";
+});
+document.getElementById("noteClear").addEventListener("click", () => {
+  document.getElementById("noteInput").value = "";
+});
+document.getElementById("mdClose").addEventListener("click", () => document.getElementById("mdMask").classList.remove("open"));
+document.getElementById("kbReopen").addEventListener("click", () => {
+  if (lastAsk) openQa(lastAsk);
+});
+document.getElementById("qaClose").addEventListener("click", closeQa);
+document.getElementById("qaBody").addEventListener("mousedown", ev => {
+  qaAdd = qaModifier(ev);
+});
+document.getElementById("qaBody").addEventListener("mouseup", ev => {
+  syncQaMark(ev);
+  qaAdd = false;
+});
+document.getElementById("qaBody").addEventListener("keyup", ev => {
+  if (ev.key === "Control" || ev.key === "Meta") return;
+  syncQaMark(ev);
+});
+document.getElementById("qaMark").addEventListener("click", startQaPick);
+document.getElementById("qaPickFont").addEventListener("change", applyPickPreviewFont);
+document.getElementById("qaPickCancel").addEventListener("click", () => {
+  document.getElementById("qaPick").hidden = true;
+  document.getElementById("qaHint").textContent = "选中回答里的文字，再点「选定为备注」。按住 Ctrl 或 Command 可跳着选几段。";
+});
+document.getElementById("qaPickOk").addEventListener("click", () => {
+  const text = (qaPick || "").trim();
+  if (!text || !lastAsk) return;
+  pinNote(text, {
+    q: lastAsk.q || "",
+    web: !!lastAsk.web,
+    sources: lastAsk.sources || [],
+    excerpt: true,
+    font: selectedNoteFont()
+  });
+  document.getElementById("qaPick").hidden = true;
+  qaPieces = [];
+  qaPick = "";
+  clearQaHighlights();
+  document.getElementById("qaMark").disabled = true;
+  document.getElementById("qaHint").textContent = "备注已钉在本页。还可以再选文字，按住 Ctrl 或 Command 可跳着选。";
+  setHint("备注已以便利贴钉在本页。可拖动位置，也可展开、收起。");
+});
+document.getElementById("deck").addEventListener("click", ev => {
+  if (ev.target.closest(".slide-note")) return;
+  const mark = ev.target.closest("mark.hl-mark");
+  if (mark && eraseOn()) {
+    ev.preventDefault();
+    if (hlEraseDragged) { hlEraseDragged = false; return; }
+    removeHighlight(mark.dataset.hl);
+    return;
+  }
+  hlEraseDragged = false;
+  const link = ev.target.closest("a[href]");
+  if (!link) return;
+  const href = link.getAttribute("href") || "";
+  if (href.endsWith(".md")) { ev.preventDefault(); openMarkdown(href); }
+});
+window.addEventListener("keydown", ev => {
+  if (ev.key === "Escape") {
+    if (document.getElementById("qaMask").classList.contains("open")) { closeQa(); return; }
+    setDockOpen(false);
+  }
+  if (ev.target.matches("input, textarea")) return;
+  if (ev.key === "ArrowRight" || ev.key === "ArrowDown") go(idx + 1);
+  if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") go(idx - 1);
+});
+window.addEventListener("resize", fitStage);
+fitStage();
+syncHlChrome();
+renderSlide();
+fetch(EDIT_API + "/api/health").then(res => {
+  if (res.ok) setHint("本地服务已接通。可翻页、钉便利贴、改本页。");
+}).catch(() => setHint("直接打开也能翻页和钉便利贴。知识问答和改本页需先运行本地服务。"));
+</script>
+</body>
+</html>
