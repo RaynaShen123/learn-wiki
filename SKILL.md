@@ -63,10 +63,11 @@ python3 "$SKILL_ROOT/scripts/init_topic.py" --root "/path/to/topic-kb" --title "
 
 细节见 [references/query.md](references/query.md)。
 
-1. 先读 `index.md`，再读相关 wiki 页。
+1. 先读 `index.md`，再读相关 wiki 页。整页查找与问题相关的段落，不要只看开头几段。
 2. 精确数字、原句、图表回到 `raw/` 核对。
 3. 回答写清依据来自哪一页、哪一份原文。
-4. 聊天回答默认不入库。用户说「记进知识库」再写 `wiki/analyses/`。
+4. 库里没有直接依据时再联网。联网只保留能回答问题的公开来源，丢掉跑题结果，并标明尚未写入本库。
+5. 聊天回答默认不入库。用户说「记进知识库」再写 `wiki/analyses/`。
 
 ### 体检
 
@@ -95,7 +96,7 @@ python3 "$SKILL_ROOT/scripts/open_study.py" --root "/path/to/topic-kb"
 
 没有库时加上 `--title "某某"`，把「某某」换成用户要学的名字。命令会在需要时建库，生成问答索引和学习汇报，启动本地服务和待办看守，并打开浏览器。成功后打印 JSON，里面有 `url`。
 
-页面上的知识问答和改本页把任务交给当前对话。看守进程打出 `AGENT_LOOP_WAKE_kbask` 或 `AGENT_LOOP_WAKE_pageedit` 时，读 pending，按 [references/query.md](references/query.md) 写回。当前对话没有及时写回时，本地服务用同一套检索稿补上。
+页面上的知识问答和改本页把任务交给当前对话。看守进程打出 `AGENT_LOOP_WAKE_kbask` 或 `AGENT_LOOP_WAKE_pageedit` 时，读 pending，按 [references/query.md](references/query.md) 写回。当前对话没有及时写回时，本地服务用同一套检索稿补上：整页挑选相关段落；库未覆盖时再联网，并丢掉跑题结果。
 
 ## 三层
 

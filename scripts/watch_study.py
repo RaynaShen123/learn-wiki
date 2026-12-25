@@ -43,7 +43,7 @@ def main() -> None:
             if fresh_ask:
                 SEEN_ASK.update(fresh_ask)
                 print(
-                    'AGENT_LOOP_WAKE_kbask {"prompt":"处理知识问答待办：读取 pending 问题，按 wiki 和 raw 写成与对话相同的完整回答，库里没有再联网并标明尚未写入本库，再写回结果。不要写入 wiki。"}',
+                    'AGENT_LOOP_WAKE_kbask {"prompt":"处理知识问答待办：读取 pending 问题，整页查找 wiki 和 raw 里与问题相关的段落，写成与对话相同的完整回答。库里没有再联网，只保留能回答问题的公开来源，标明尚未写入本库，再写回结果。不要写入 wiki。"}',
                     flush=True,
                 )
         except Exception:
